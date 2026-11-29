@@ -116,23 +116,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let chain;
   if (isSolana) {
     try { loadEnvFile(); } catch (error) { if (error.code !== "ENOENT") throw error; }
-    let sponsor;
-    if (existsSync(".keys/deployer.json")) {
-      const { execFile } = await import("node:child_process");
-      const { promisify } = await import("node:util");
-      const exec = promisify(execFile);
-      sponsor = async (vaultAddr, approverAddr) => {
-        for (const target of [vaultAddr, approverAddr].filter(Boolean)) {
-          await exec("solana", [
-            "transfer", target, "0.002",
-            "--from", ".keys/deployer.json",
-            "--fee-payer", ".keys/deployer.json",
-            "--url", process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com",
-            "--allow-unfunded-recipient",
-          ]).catch(() => {});
-        }
-      };
-    }
+    const { createSolanaSponsor } = await import("../firewall/solana-sponsor.js");
+    const sponsor = createSolanaSponsor({
+      keyPath: ".keys/deployer.json",
+      keyJson: process.env.SOLANA_DEPLOYER_KEY,
+      rpcUrl: process.env.SOLANA_RPC_URL,
+      amountLamports: 2000000n,
+    });
     chain = await openSolanaBrowser({
       rpcUrl: process.env.SOLANA_RPC_URL,
       programId: process.env.WARD_SOLANA_PROGRAM_ID,
