@@ -1,0 +1,29 @@
+app = "ward-mama-wallet-aftersnow"
+primary_region = "iad"
+
+[build]
+
+[env]
+  PORT = "4173"
+  WARD_WALLET_HOST = "0.0.0.0"
+  WARD_WALLET_ORIGIN = "https://ward-mama-wallet-aftersnow.fly.dev"
+  ALLOW_PUBLIC_TESTNET = "true"
+  SOLANA_RPC_URL = "https://api.devnet.solana.com"
+  WARD_SOLANA_PROGRAM_ID = "2tp4Uf3tYZodCDJdUfFKHgsr87175cRLX81opsRREK8q"
+
+[http_service]
+  internal_port = 4173
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+[mounts]
+  source = "ward_data"
+  destination = "/app/.ward"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

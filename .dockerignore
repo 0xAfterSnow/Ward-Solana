@@ -1,0 +1,5 @@
+node_modules
+.git
+target
+programs/**/target
+.ward/*.sqlite
